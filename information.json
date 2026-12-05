@@ -1,11 +1,18 @@
 {
-    "id_name": "deebee",
+    "id": "deebee",
     "name": "DeeBee",
-    "version": 3,
+    "version": "1.3.0",
     "author": "tom",
     "description": "",
-    "dependencies": {
-        "communicator_server": 19,
-        "math": 5
-    }
+    "dependencies": [
+        {
+            "id": "communicator_server",
+            "min": "1.19.0"
+        },
+        {
+            "id": "math",
+            "min": "1.5.0"
+        }
+    ],
+    "operatingSystems": []
 }
