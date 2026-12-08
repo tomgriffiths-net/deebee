@@ -1,9 +1,8 @@
 {
     "id": "deebee",
-    "name": "DeeBee",
     "version": "1.3.0",
     "author": "tom",
-    "description": "",
+    "name": "DeeBee",
     "dependencies": [
         {
             "id": "communicator_server",
@@ -14,5 +13,9 @@
             "min": "1.5.0"
         }
     ],
-    "operatingSystems": []
+    "minCliVersion": "2.2.0",
+    "minPhpVersion": "8.3.0",
+    "operatingSystems": [],
+    "architectures": [],
+    "description": ""
 }
