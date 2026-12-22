@@ -1,12 +1,12 @@
 {
     "id": "deebee",
-    "version": "1.3.0",
+    "version": "2.1.0",
     "author": "tom",
     "name": "DeeBee",
     "dependencies": [
         {
-            "id": "communicator_server",
-            "min": "1.19.0"
+            "id": "communicator2_server",
+            "min": "1.0.0"
         },
         {
             "id": "math",
@@ -17,5 +17,5 @@
     "minPhpVersion": "8.3.0",
     "operatingSystems": [],
     "architectures": [],
-    "description": ""
+    "description": "Takes out the old communicator actions that were passed on to communicator2_server, and the old communicator and communicator_server as optional dependencies: deebee is only used through communicator2 now"
 }

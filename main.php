@@ -793,72 +793,39 @@ class deebee{
         return $return;
     }
     //Communicator stuff
-    public static function communicate(...$args):mixed{
-        $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3);
-        if(!isset($backtrace[2]['class']) || $backtrace[2]['class'] !== "communicator_server"){
-            mklog(1, 'You cannot call communicate outside of communicator_server');
-            return null;
+    /**
+     * The calls deebee offers through communicator2_server: deebee.get, deebee.set, deebee.doThings and the rest of $definitions.
+     * Each takes the bee first, then the function's own arguments (by position, or by name such as ['bee' => ..., 'key' => ...]).
+     */
+    public static function communicator2Handlers():array{
+        $handlers = [];
+        foreach(array_keys(self::$definitions) as $action){
+            $handlers[$action] = fn(string $bee, mixed ...$args) => self::handle($action, $bee, $args);
         }
-
-        //arg 0 is action
-        //arg 1 is bee
-        //arg 2+ is extra args
-
-        if(!is_string($args[1] ?? null) || !isset(self::$bees[$args[1]])){
-            return null;
+        return $handlers;
+    }
+    /**
+     * Runs one of the calls in $definitions on a bee, for communicator2_server. Throws (which the caller gets as the error)
+     * if the bee doesn't exist or has a whitelist that the caller's name isn't on. PHP checks the arguments' types itself.
+     */
+    private static function handle(string $action, string $bee, array $args):mixed{
+        if(!isset(self::$bees[$bee])){
+            throw new RuntimeException("There is no bee called " . $bee);
         }
-
-        $bee = $args[1];
-        unset($args[1]);
-        $args = array_values($args);
-
         if(count(self::$bees[$bee]['whitelist']) > 0){
-            $name = communicator::getLastReceivedName();
-
+            $name = communicator2_server::context()?->name ?? "";
             if(!in_array(strtolower($name), self::$bees[$bee]['whitelist'])){
-                return null;
+                throw new RuntimeException(($name === "" ? "This caller" : $name) . " isn't on the whitelist of the bee " . $bee);
             }
         }
-
-        $returns = self::doThings($bee, [$args]);
-        if(!is_array($returns)){
-            return null;
-        }
-        return $returns[0];
+        return self::{$action}($bee, ...$args);
     }
-    public static function communicatorServerActions():array{
-        $actions = [];
-        foreach(self::$definitions as $defName => $defOps){
-            $action = [
-                "function" => "deebee::communicate",
-                "args" => [$defName],
-                "defArgs" => $defOps["defaults"]
-            ];
-
-            $numArgs = count($defOps['args']);
-            for($i=0; $i<$numArgs; $i++){
-                $action["args"][] = "--$i";
-            }
-
-            $actions[$defName] = $action;
-        }
-        return $actions;
-    }
-    public static function communicatorServerThingsToDo():array{
+    /** Loading the bees when communicator2_server starts, saving changes every 10 seconds, and closing them when it stops. */
+    public static function communicator2Tasks():array{
         return [
-            [
-                "type" => "startup",
-                "function" => 'deebee::start()'
-            ],
-            [
-                "type" => "repeat",
-                "interval" => 10,
-                "function" => 'deebee::flush()'
-            ],
-            [
-                "type" => "shutdown",
-                "function" => 'deebee::close()'
-            ],
+            ['type' => "startup", 'call' => [self::class, 'start']],
+            ['type' => "repeat", 'interval' => 10, 'call' => [self::class, 'flush']],
+            ['type' => "shutdown", 'call' => [self::class, 'close']],
         ];
     }
 }
